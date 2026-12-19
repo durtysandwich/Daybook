@@ -1,10 +1,10 @@
 DAYBOOK — YOUR PERSONAL LIFE DASHBOARD
 
-FIRST OPEN
-1. Open index.html in a modern browser for a quick preview on a computer.
-2. For the iPhone-first app experience, publish the entire daybook_os folder to a secure HTTPS static website, then open its URL in Safari.
-3. In Safari, tap Share > Add to Home Screen. Keep Open as Web App enabled, then tap Add.
-4. Start in Start Here, then open Today for your daily command center.
+OPENING THE DASHBOARD
+1. Unzip the Daybook package if you downloaded the ZIP.
+2. Open index.html in a modern browser (Chrome, Edge, Firefox, or Safari).
+3. Start in Start Here for the setup checklist, then open Today for your daily command center.
+4. Use Look & Feel to add your name, choose a theme and color, and rename/reorder/hide rooms.
 
 WHAT IS INCLUDED
 - Start Here setup checklist with saved completion progress.
@@ -13,21 +13,21 @@ WHAT IS INCLUDED
 - Content planner and weekly reviews with a history of past reflections.
 - Personal Money tracker with income, expenses, monthly target, category budgets, and manually marked no-spend days.
 - Light/dark appearance, six accent colors, customizable room labels/order/visibility, JSON export and restore.
-- iPhone-first layout, Home Screen web-app metadata, app icon, and offline app-shell cache.
-- Apple Calendar .ics export and Share Sheet handoff for Apple Reminders through Shortcuts.
 
-APPLE INTEGRATION
-Read APPLE-IPHONE-SETUP.txt for the one-time Shortcuts setup and iPhone installation instructions.
+SAVING
+Daybook automatically saves to the browser on the device where you open it. No account, paid AI plan, or internet connection is required for normal use.
 
-SAVING AND PRIVACY
-Daybook automatically saves to local browser storage for this website on this device. The dashboard does not send your personal data to a Daybook server. The service worker caches the app files for offline opening after the first successful online load. Export a JSON backup regularly; clearing website data can erase the local dashboard.
+BACKING UP / MOVING DEVICES
+1. Open Look & Feel.
+2. Choose Export JSON. Keep the downloaded file somewhere safe.
+3. On another device/browser, open Daybook, go to Look & Feel, and choose Restore from a backup.
+4. Select your JSON backup. Restoring replaces the data currently in that browser.
 
-LIMITATIONS
-- No automatic cloud sync between devices.
-- Apple Calendar and Reminders use manual share/export actions, not continuous two-way sync.
-- The Apple Reminders Shortcut adds task titles with due-date/priority details in the title; it does not set native due-date alerts automatically.
-- Calendar events with a time export as one-hour events; events without a time export as all-day events.
-- Money tracking is manual, not a bank connection.
-- No account, paid AI plan, or Claude subscription is required to use Daybook.
+IMPORTANT NOTES
+- There is no automatic cloud sync between devices.
+- Clearing browser/site data may erase locally saved information. Export backups regularly.
+- Money tracking is a manual record, not a bank connection.
+- The schedule and calendar are manual planners, not Google Calendar connections.
+- No data is sent to a server by this dashboard.
 
 Enjoy making this space your own.

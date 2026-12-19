@@ -63,6 +63,16 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
   .cal-day{min-height:43px;padding:4px;font-size:11px;}
 }
 @media(display-mode:standalone){body{padding-top:0;} .sidebar{padding-top:calc(10px + env(safe-area-inset-top));}}
+
+/* Mobile room picker: one compact dropdown instead of a horizontal room scroller. */
+.mobile-room-picker{display:none;}
+@media(max-width:650px){
+  .nav-wrap{overflow:visible;}
+  .nav-wrap .nav{display:none;}
+  .mobile-room-picker{display:block;width:100%;min-height:46px;padding:10px 42px 10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;}
+}
+.setup-status{width:22px;height:22px;border:1.5px solid var(--muted);border-radius:7px;display:grid;place-items:center;color:transparent;font-weight:900;font-size:14px;flex:0 0 auto;}
+.setup-row.done .setup-status{background:var(--accent);border-color:var(--accent);color:white;}
 </style>
 </head>
 <body>
@@ -82,7 +92,8 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
     {id:'cycle',name:'12-week cycle',icon:'◉',visible:true},
     {id:'content',name:'Content Studio',icon:'✧',visible:true},
     {id:'money',name:'Personal Money',icon:'＄',visible:true},
-    {id:'review',name:'Review & Return',icon:'↺',visible:true}
+    {id:'review',name:'Review & Return',icon:'↺',visible:true},
+    {id:'life',name:'Life Areas',icon:'✺',visible:true}
   ];
   const SETUP_STEPS = [
     {id:'profile',title:'Make it yours',detail:'Add your name and a daily intention.',room:'settings'},
@@ -108,10 +119,11 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
     noSpendDays:[],
     setupChecks:{},
     notes:{},
-    reviews:{}
+    reviews:{},
+    lifeAreas:{ratings:{},focus:'',nextStep:''}
   });
   let state;
-  try { const saved=JSON.parse(localStorage.getItem(KEY)); state=saved && saved.version===1 ? {...initialState(),...saved,settings:{...initialState().settings,...saved.settings}} : initialState(); }
+  try { const saved=JSON.parse(localStorage.getItem(KEY)); state=saved && saved.version===1 ? {...initialState(),...saved,settings:{...initialState().settings,...saved.settings,rooms:[...(saved.settings?.rooms||DEFAULT_ROOMS.map(r=>({...r}))),...DEFAULT_ROOMS.filter(r=>!(saved.settings?.rooms||[]).some(x=>x.id===r.id)).map(r=>({...r}))]}} : initialState(); }
   catch { state=initialState(); }
   let currentView='start', taskFilter='all';
   const $ = (sel,root=document) => root.querySelector(sel);
@@ -128,6 +140,18 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
   const isDoneRoutine = (r,date=state.selectedDate) => (r.doneDates||[]).includes(date);
   function navButton(id,label,icon){return `<button data-nav="${id}" class="${currentView===id?'active':''}"><span class="nav-ico">${icon}</span>${esc(label)}</button>`;}
   function rooms(){return Array.isArray(state.settings.rooms)&&state.settings.rooms.length?state.settings.rooms:DEFAULT_ROOMS.map(r=>({...r}));}
+  function setupStepDone(id){
+    const defaults=DEFAULT_ROOMS;
+    if(id==='profile') return !!String(state.settings.name||'').trim() || (String(state.settings.intention||'').trim() && state.settings.intention!=='Make room for what matters.');
+    if(id==='rooms') return rooms().some((r,i)=>{const d=defaults.find(x=>x.id===r.id);return !d||r.name!==d.name||r.visible!==d.visible||defaults.findIndex(x=>x.id===r.id)!==i;}) || rooms().length!==defaults.length;
+    if(id==='look') return (state.settings.theme||'light')!=='light' || (state.settings.accent||'sage')!=='sage';
+    if(id==='routines') return state.routines.length>=3;
+    if(id==='cycle') return !!String(state.cycle?.title||'').trim();
+    if(id==='projects') return state.projects.length>0;
+    if(id==='tasks') return state.tasks.length>0;
+    if(id==='review') return Object.keys(state.reviews||{}).length>0;
+    return false;
+  }
   function roomLabel(id){return rooms().find(r=>r.id===id)?.name||DEFAULT_ROOMS.find(r=>r.id===id)?.name||id;}
   function pageHead(kicker,title,desc,right=''){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>${right}</div>`;}
   function empty(title,desc){return `<div class="empty"><strong>${title}</strong>${desc}</div>`;}
@@ -136,11 +160,11 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
   function routineRow(r){return `<div class="routine-row"><input class="check" type="checkbox" data-routine-check="${r.id}" ${isDoneRoutine(r)?'checked':''} aria-label="Complete ${esc(r.name)}"><label>${esc(r.name)}</label><span class="muted-small">${esc(r.period)}</span><button class="mini-btn delete" data-delete="routine:${r.id}" title="Delete routine">✕</button></div>`;}
   function header(){const crumb=currentView==='start'?'START HERE':currentView==='settings'?'LOOK & FEEL':roomLabel(currentView).toUpperCase();return `<div class="topbar"><div class="crumb">YOUR PERSONAL HOME BASE <span class="muted">/</span> ${esc(crumb)}</div><div class="top-actions"><input class="date-input" type="date" id="selected-date" value="${state.selectedDate}" aria-label="Choose a date"><button class="icon-btn" data-nav="settings" title="Look & Feel">⚙</button></div></div>`;}
   function renderStart(){
-    const completed=SETUP_STEPS.filter(step=>state.setupChecks?.[step.id]).length;
+    const completed=SETUP_STEPS.filter(step=>setupStepDone(step.id)).length;
     const percent=Math.round(completed/SETUP_STEPS.length*100);
     return `${pageHead('YOUR DASHBOARD, YOUR WAY','Start here','A few small steps to turn this template into a space that supports your real life.')}
       <section class="setup-hero"><div class="eyebrow">A welcome note</div><h2>Welcome to your Daybook.</h2><p>This is your personal home base: a place to collect what matters, make a little room for it, and return without needing to start over every time.</p><div class="setup-progress"><div class="progress"><span style="width:${percent}%"></span></div><strong>${percent}%</strong></div></section>
-      <div class="grid content-grid"><section class="card"><div class="card-head"><div><h2 class="card-title">Your setup steps</h2><p class="card-desc">Check each one when you feel ready. You can revisit any step later.</p></div><span class="pill">${completed} of ${SETUP_STEPS.length}</span></div><div class="setup-list">${SETUP_STEPS.map(step=>`<div class="setup-row ${state.setupChecks?.[step.id]?'done':''}"><input type="checkbox" data-setup-check="${step.id}" ${state.setupChecks?.[step.id]?'checked':''} aria-label="Mark ${esc(step.title)} complete"><div><strong>${esc(step.title)}</strong><small>${esc(step.detail)}</small></div><button class="tiny-link" data-go-room="${step.room}">Take me there ↗</button></div>`).join('')}</div></section>
+      <div class="grid content-grid"><section class="card"><div class="card-head"><div><h2 class="card-title">Your setup steps</h2><p class="card-desc">These check off automatically as you personalize and use your rooms.</p></div><span class="pill">${completed} of ${SETUP_STEPS.length}</span></div><div class="setup-list">${SETUP_STEPS.map(step=>`<div class="setup-row ${setupStepDone(step.id)?'done':''}"><span class="setup-status" aria-label="${setupStepDone(step.id)?'Completed':'Not completed'}">✓</span><div><strong>${esc(step.title)}</strong><small>${esc(step.detail)}</small></div><button class="tiny-link" data-go-room="${step.room}">Take me there ↗</button></div>`).join('')}</div></section>
       <section class="card"><div class="card-head"><div><h2 class="card-title">A few things to know</h2><p class="card-desc">How Daybook works</p></div></div><div class="item-stack"><div><strong>Made for your iPhone.</strong><p class="small-note">Once this folder is published to a secure web address, open it in Safari and add Daybook to your Home Screen to use it like an app.</p></div><div><strong>Apple apps, without Claude.</strong><p class="small-note">Share planned events to Apple Calendar as an .ics file, and send open tasks through the iPhone Share Sheet to a one-time Shortcuts workflow for Reminders.</p></div><div><strong>Make it yours.</strong><p class="small-note">Rename, reorder, or hide rooms. Change the theme and accent color whenever you like.</p></div></div><div class="section-gap"><button class="primary-btn" data-nav="home">Open today's command center ↗</button></div></section></div>`;
   }
   function renderHome(){
@@ -208,6 +232,18 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
       <section class="card form-card"><div class="card-head"><div><h2 class="card-title">Weekly review</h2><p class="card-desc">A reflection, not a grade. You can return to this whenever you need.</p></div><span class="pill">${score===undefined?'Not scored':`Week score ${score}%`}</span></div><div class="small-note">${score===undefined?'Add a weekly execution score in your 12-week cycle when you are ready.':`${Math.max(0,target-Number(score))} points to your ${target}% target.`}</div><form data-form="review" class="section-gap"><div class="review-grid"><label class="field-label">Wins & what worked<textarea class="field" name="wins" placeholder="What went well? Small wins count…">${esc(r.wins||'')}</textarea></label><label class="field-label">Friction & breakdowns<textarea class="field" name="friction" placeholder="What felt difficult or got in the way?">${esc(r.friction||'')}</textarea></label><label class="field-label wide">Adjustments for next week<textarea class="field" name="adjustments" placeholder="What is one realistic thing you want to change?">${esc(r.adjustments||'')}</textarea></label><label class="field-label wide">A note to your future self<textarea class="field" name="note" placeholder="Something you want to remember…">${esc(r.note||'')}</textarea></label></div><div class="form-actions" style="margin-top:14px"><button class="primary-btn">Save weekly review</button></div></form></section>
       <section class="card section-gap"><div class="card-head"><div><h2 class="card-title">Past reviews</h2><p class="card-desc">Your notes stay attached to their week, so you can look back without losing the thread.</p></div></div><div class="review-history">${past.length?past.map(([date,item])=>{const wi=cycleWeek(date,c.startDate||today());const sc=wi>=1&&wi<=12?c.weeklyScores?.[wi]:undefined;return `<article class="review-history-item"><div class="review-history-top"><strong>Week of ${fmtDate(date,{month:'short',day:'numeric',year:'numeric'})}</strong>${sc===undefined?'':`<span class="pill">${sc}%</span>`}</div>${item.wins?`<p><strong>Wins:</strong> ${esc(item.wins)}</p>`:''}${item.friction?`<p><strong>Friction:</strong> ${esc(item.friction)}</p>`:''}${item.adjustments?`<p><strong>Adjust:</strong> ${esc(item.adjustments)}</p>`:''}${item.note?`<p><strong>Remember:</strong> ${esc(item.note)}</p>`:''}</article>`;}).join(''):empty('No past reviews yet.','Your saved weekly reflections will appear here.')}</div></section>`;
   }
+  function renderLife(){
+    const areas=[['mindset','Mindset & emotional wellbeing'],['health','Health & energy'],['relationships','Relationships & connection'],['learning','Learning & growth'],['purpose','Work, school & purpose'],['finances','Finances'],['home','Home & environment'],['joy','Fun & creativity']];
+    const data=state.lifeAreas||{ratings:{},focus:'',nextStep:''};
+    const rated=areas.filter(([id])=>Number(data.ratings?.[id])>0).length;
+    const average=rated?Math.round(areas.reduce((sum,[id])=>sum+(Number(data.ratings?.[id])||0),0)/rated*10)/10:0;
+    return `${pageHead('ZOOM OUT, WITHOUT JUDGMENT','Life areas','Take a gentle snapshot of the parts of life that matter to you. These are reflections, not grades.')}
+      <section class="card"><div class="card-head"><div><h2 class="card-title">Your life-area check-in</h2><p class="card-desc">Rate how supported or satisfied each area feels right now, from 1 (needs attention) to 10 (feels good).</p></div><span class="pill">${rated} of 8 rated</span></div>
+      <div class="grid" style="gap:15px">${areas.map(([id,label])=>`<label class="field-label">${label}<div style="display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:12px;align-items:center"><input type="range" min="1" max="10" step="1" value="${Number(data.ratings?.[id])||5}" data-life-rating="${id}" style="width:100%;accent-color:var(--accent)"><strong data-life-value="${id}" style="text-align:center;color:var(--accent)">${Number(data.ratings?.[id])||5}</strong></div></label>`).join('')}</div>
+      <div class="small-note">${rated?`Your current average is ${average}/10. It is only a snapshot; there is no ideal score.`:'You can leave any area unrated until you feel ready.'}</div></section>
+      <section class="card section-gap"><div class="card-head"><div><h2 class="card-title">Choose what matters next</h2><p class="card-desc">You don't have to work on everything at once.</p></div></div><form data-form="life-areas"><div class="form-grid"><label class="field-label wide">What area would you like to give a little attention?<textarea class="field" name="focus" placeholder="What feels important lately?">${esc(data.focus||'')}</textarea></label><label class="field-label wide">One small next step<textarea class="field" name="nextStep" placeholder="Something realistic you could do this week…">${esc(data.nextStep||'')}</textarea></label></div><div class="form-actions" style="margin-top:12px"><button class="primary-btn">Save reflection</button></div></form></section>
+      <section class="card section-gap"><div class="card-head"><div><h2 class="card-title">A reminder</h2></div></div><p class="intention-text">You are allowed to build a life that feels supportive, not just productive.</p></section>`;
+  }
   function renderSettings(){
     const roomRows=rooms().map((room,index)=>`<div class="room-row"><label class="field-label">Room name<input class="field room-name" data-room-name="${room.id}" value="${esc(room.name)}" maxlength="28"></label><div class="room-controls"><button class="mini-btn" data-room-move="${room.id}:up" ${index===0?'disabled':''} title="Move room up">↑</button><button class="mini-btn" data-room-move="${room.id}:down" ${index===rooms().length-1?'disabled':''} title="Move room down">↓</button><label class="muted-small">Show <input class="room-toggle" type="checkbox" data-room-toggle="${room.id}" ${room.visible?'checked':''} aria-label="Show ${esc(room.name)}"></label></div></div>`).join('');
     return `${pageHead('MAKE IT YOURS','Look & Feel','Personalize your space, decide which rooms you see, and keep a backup of your information.')}
@@ -217,7 +253,7 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
       <section class="card section-gap"><div class="card-head"><div><h2 class="card-title">Backup & restore</h2><p class="card-desc">Keep a copy of your data or move it to another browser manually.</p></div></div><div class="setting-row"><div class="setting-copy"><strong>Export your dashboard</strong><span>Downloads a JSON backup of tasks, routines, projects, notes, room settings, and money records.</span></div><button class="primary-btn" data-action="export">Export JSON</button></div><div class="setting-row"><div class="setting-copy"><strong>Restore from a backup</strong><span>Load a JSON file previously exported from Daybook. This replaces the current dashboard data.</span></div><button class="secondary-btn" data-action="restore">Choose file</button><input type="file" id="restore-file" accept=".json,application/json" hidden></div></section>
       <section class="card section-gap"><div class="card-head"><div><h2 class="card-title">About your data</h2><p class="card-desc">This is a standalone browser dashboard.</p></div></div><p class="small-note" style="line-height:1.7">Your information is stored locally in this browser on this iPhone. It is not sent to a server, and it does not automatically sync across devices. Export JSON regularly to keep a backup. Clearing website data may erase your dashboard, so keep a backup in Files or iCloud Drive. Apple Calendar and Reminders connections are manual share/export actions; Daybook does not have direct background access to those apps.</p><div class="setting-row"><div class="setting-copy"><strong>Start over</strong><span>Delete all Daybook data saved in this browser.</span></div><button class="danger-btn" data-action="reset">Reset dashboard</button></div></section>`;
   }
-  function render(){document.documentElement.dataset.theme=state.settings.theme||'light';document.documentElement.dataset.accent=state.settings.accent||'sage';const views={start:renderStart,home:renderHome,tasks:renderTasks,routines:renderRoutines,calendar:renderCalendar,projects:renderProjects,cycle:renderCycle,content:renderContent,money:renderMoney,review:renderReview,settings:renderSettings};if(!views[currentView])currentView='home';const visibleRooms=rooms().filter(r=>r.visible);$('#app').innerHTML=`<div class="layout"><aside class="sidebar"><div class="brand"><div class="brand-mark">✳</div><div><div class="brand-name">daybook</div><div class="brand-sub">your personal home base</div></div></div><div class="nav-wrap"><div class="nav-label">Your space</div><nav class="nav">${navButton('start','Start Here','✧')}${visibleRooms.map(r=>navButton(r.id,r.name,r.icon)).join('')}</nav></div><div class="side-bottom"><div class="nav-label">Personalize</div><nav class="nav">${navButton('settings','Look & Feel','⚙')}</nav><div class="profile-chip"><div class="avatar">${esc((state.settings.name||'Y').trim().charAt(0).toUpperCase())}</div><div><div class="profile-name">${esc(state.settings.name||'Your space')}</div><div class="profile-caption">Saved on this device</div></div></div><div class="local-note">A softer place to get organized.</div></div></aside><main class="main">${header()}<div id="view">${views[currentView]()}</div></main></div>`;}
+  function render(){document.documentElement.dataset.theme=state.settings.theme||'light';document.documentElement.dataset.accent=state.settings.accent||'sage';const views={start:renderStart,home:renderHome,tasks:renderTasks,routines:renderRoutines,calendar:renderCalendar,projects:renderProjects,cycle:renderCycle,content:renderContent,money:renderMoney,review:renderReview,life:renderLife,settings:renderSettings};if(!views[currentView])currentView='home';const visibleRooms=rooms().filter(r=>r.visible);$('#app').innerHTML=`<div class="layout"><aside class="sidebar"><div class="brand"><div class="brand-mark">✳</div><div><div class="brand-name">daybook</div><div class="brand-sub">your personal home base</div></div></div><div class="nav-wrap"><div class="nav-label">Your space</div><nav class="nav">${navButton('start','Start Here','✧')}${visibleRooms.map(r=>navButton(r.id,r.name,r.icon)).join('')}</nav><select class="mobile-room-picker" id="mobile-room-picker" aria-label="Choose a Daybook room"><option value="start" ${currentView==='start'?'selected':''}>✧ Start Here</option>${visibleRooms.map(r=>`<option value="${r.id}" ${currentView===r.id?'selected':''}>${esc(r.icon)} ${esc(r.name)}</option>`).join('')}</select></div><div class="side-bottom"><div class="nav-label">Personalize</div><nav class="nav">${navButton('settings','Look & Feel','⚙')}</nav><div class="profile-chip"><div class="avatar">${esc((state.settings.name||'Y').trim().charAt(0).toUpperCase())}</div><div><div class="profile-name">${esc(state.settings.name||'Your space')}</div><div class="profile-caption">Saved on this device</div></div></div><div class="local-note">A softer place to get organized.</div></div></aside><main class="main">${header()}<div id="view">${views[currentView]()}</div></main></div>`;}
   function formData(form){return Object.fromEntries(new FormData(form).entries());}
   $('#app').addEventListener('click',e=>{
     const nav=e.target.closest('[data-nav]');if(nav){currentView=nav.dataset.nav;render();return;}
@@ -233,9 +269,10 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
   });
   $('#app').addEventListener('change',e=>{
     if(e.target.id==='selected-date'){state.selectedDate=e.target.value||today();update();return;}
+    if(e.target.id==='mobile-room-picker'){currentView=e.target.value;render();return;}
     if(e.target.matches('[data-room-name]')){const r=rooms().find(x=>x.id===e.target.dataset.roomName);if(r){r.name=e.target.value.trim()||DEFAULT_ROOMS.find(x=>x.id===r.id)?.name||r.id;update();}return;}
     if(e.target.matches('[data-room-toggle]')){const r=rooms().find(x=>x.id===e.target.dataset.roomToggle);if(r){r.visible=e.target.checked;if(!r.visible&&currentView===r.id)currentView='home';update();}return;}
-    if(e.target.matches('[data-setup-check]')){state.setupChecks=state.setupChecks||{};state.setupChecks[e.target.dataset.setupCheck]=e.target.checked;update();return;}
+    if(e.target.matches('[data-life-rating]')){state.lifeAreas=state.lifeAreas||{ratings:{},focus:'',nextStep:''};state.lifeAreas.ratings=state.lifeAreas.ratings||{};state.lifeAreas.ratings[e.target.dataset.lifeRating]=Number(e.target.value);const value=$(`[data-life-value="${e.target.dataset.lifeRating}"]`);if(value)value.textContent=e.target.value;save();return;}
     if(e.target.id==='theme-choice'){state.settings.theme=e.target.value;update();return;}
     if(e.target.matches('[data-task-check]')){const t=state.tasks.find(x=>x.id===e.target.dataset.taskCheck);if(t){t.done=e.target.checked;if(t.done)t.top=false;update();}return;}
     if(e.target.matches('[data-routine-check]')){const r=state.routines.find(x=>x.id===e.target.dataset.routineCheck);if(r){r.doneDates=r.doneDates||[];r.doneDates=e.target.checked?[...new Set([...r.doneDates,state.selectedDate])]:r.doneDates.filter(d=>d!==state.selectedDate);update();}return;}
@@ -256,6 +293,7 @@ html{min-height:100%;-webkit-text-size-adjust:100%;}body{min-height:100%;overscr
     if(kind==='category-budget'){const category=(d.category||'').trim();const amount=Number(d.amount);if(!category||!(amount>0)){toast('Add a category and an amount greater than zero.');return;}state.settings.categoryBudgets=state.settings.categoryBudgets||{};state.settings.categoryBudgets[category]=amount;}
     if(kind==='transaction'){const amount=Number(d.amount);if(!(amount>0)){toast('Enter an amount greater than zero.');return;}state.transactions.unshift({id:uid(),title:d.title.trim(),amount,type:d.type,date:d.date||state.selectedDate,category:d.category||''});if(d.type==='expense'){state.noSpendDays=(state.noSpendDays||[]).filter(day=>day!==(d.date||state.selectedDate));}}
     if(kind==='review'){state.reviews[weekStart(state.selectedDate)]={wins:d.wins||'',friction:d.friction||'',adjustments:d.adjustments||'',note:d.note||''};}
+    if(kind==='life-areas'){state.lifeAreas={...(state.lifeAreas||{}),focus:d.focus||'',nextStep:d.nextStep||'',ratings:state.lifeAreas?.ratings||{}};}
     if(kind==='profile'){state.settings.name=(d.name||'').trim();state.settings.intention=(d.intention||'').trim()||'Make room for what matters.';}
     update();toast('Saved.');
   });
