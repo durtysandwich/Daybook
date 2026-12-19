@@ -1,4 +1,5 @@
 A FREE planner dashboard web app. For what ik it only works on iPhone.
+[START-HERE.txt](https://github.com/user-attachments/files/36578606/START-HERE.txt)
 
 How Daybook works
 
