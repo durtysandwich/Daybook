@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daybook-shell-v3';
+const CACHE_NAME = 'daybook-shell-v4';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './daybook-192.png', './daybook-512.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
