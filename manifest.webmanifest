@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Daybook — Your Personal Home Base",
+  "short_name": "Daybook",
+  "description": "A calm personal dashboard for your plans, routines, goals, and money.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5ef",
+  "theme_color": "#f4f5ef",
+  "icons": [
+    {"src": "daybook-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "daybook-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

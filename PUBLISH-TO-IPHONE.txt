@@ -1,0 +1,17 @@
+PUBLISH DAYBOOK FOR SAFARI HOME SCREEN (FREE OPTION)
+
+Daybook needs an HTTPS website address before Safari can install it as a Home Screen web app. GitHub Pages can host static HTML, CSS, and JavaScript for free on a public repository. This publishes the app code publicly, but it does NOT upload your Daybook tasks, notes, routines, or money entries: those stay in local browser storage on your iPhone.
+
+1. Sign in to GitHub or create an account.
+2. Create a new repository named daybook. Choose Public (GitHub Free requires a public repository for Pages).
+3. Extract this ZIP. Open the daybook_os folder.
+4. Upload the CONTENTS of daybook_os to the root of the new repository. Make sure index.html, manifest.webmanifest, sw.js, the icon PNGs, and the setup TXT files are at the repository root, not nested one folder deeper.
+5. In the repository, open Settings > Pages.
+6. Under Build and deployment, choose Deploy from a branch. Select branch main and folder /(root), then Save.
+7. After GitHub Pages publishes the site, open the URL shown on the Pages settings screen. It will look similar to https://YOUR-USERNAME.github.io/daybook/.
+8. On your iPhone 15, open that HTTPS URL in Safari and follow the Add to Home Screen steps in APPLE-IPHONE-SETUP.txt.
+
+PRIVACY NOTE
+The website's source files are public when using GitHub Free Pages. Do not upload a Daybook JSON backup, screenshots of private entries, or anything personal to the repository. Only upload the blank app files supplied in this package. Daybook's personal data is stored locally by the browser and is not sent to the host.
+
+If you don't want a public repository, choose a hosting service and plan that supports private static-site deployment. A paid plan is not required for the GitHub Pages route above.

@@ -1,0 +1,57 @@
+DAYBOOK ON YOUR IPHONE 15
+
+WHAT THIS PACKAGE DOES
+- Prepares Daybook to be installed from Safari as a Home Screen web app.
+- Adds iPhone-sized spacing and controls.
+- Caches the app shell so the dashboard can reopen offline after its first successful online load.
+- Adds Share open tasks for an iPhone Shortcuts -> Apple Reminders workflow.
+- Adds Share with Apple Calendar, which creates an iCalendar (.ics) file containing your Daybook events.
+
+IMPORTANT: ONE-TIME WEBSITE HOSTING STEP
+Safari can add a website to the Home Screen as an app only after Daybook has a secure HTTPS web address. This ZIP is ready to publish to a static website host, but it is not already hosted. Keep this entire folder together when publishing it. Do not open index.html from inside Files and expect the full Home Screen app experience; use the hosted HTTPS address in Safari.
+
+AFTER DAYBOOK HAS A WEBSITE ADDRESS
+1. Open Safari on your iPhone 15 and go to the Daybook HTTPS address.
+2. Tap Share.
+3. Choose Add to Home Screen.
+4. Leave Open as Web App turned on.
+5. Tap Add. Daybook will get its own Home Screen icon.
+6. Open Daybook from that icon. After the first online load, its app shell can be cached for offline opening.
+
+SEND TASKS TO APPLE REMINDERS (SET UP ONCE)
+Daybook sends unfinished tasks to the iPhone Share Sheet as plain text. A small Shortcut turns each line into a Reminder.
+
+Create the shortcut:
+1. Open Apple's Shortcuts app and tap + to create a shortcut.
+2. Name it: Add Daybook Tasks.
+3. Open the shortcut's Details (the information button) and turn on Show in Share Sheet.
+4. Set the accepted input type to Text (or Any if Text is not shown).
+5. Add the action Split Text. Set its input to Shortcut Input and its separator to New Lines.
+6. Add Repeat with Each and use the Split Text result as the list.
+7. Inside Repeat, add Add New Reminder. Set its Title to Repeat Item. Optionally choose a specific Reminders list, such as a list named Daybook.
+8. Finish the Repeat block and save the shortcut.
+
+Use it:
+1. In Daybook, open Tasks & priorities.
+2. Tap Send open tasks to Reminders.
+3. In the iPhone Share Sheet, choose Add Daybook Tasks.
+4. Open Reminders and check the new items.
+
+The reminder title includes the task name, due-date label (when present), priority, and area. This simple shortcut preserves those details in the reminder title; it does not set Apple's native due-date alert field. You can adjust a reminder's actual due date inside Reminders. Re-sending the same tasks can create duplicates, so send only when you need to update your Reminders list.
+
+SEND DAYBOOK EVENTS TO APPLE CALENDAR
+1. Add your plans in Daybook's Schedule room.
+2. Tap Share with Apple Calendar (or Create calendar file in Look & Feel).
+3. Choose Mail or Save to Files in the iPhone Share Sheet.
+4. For the most reliable Apple-supported import path, email the .ics file to yourself, open the attachment in Mail, then follow the Calendar import prompt. You can also try opening the saved .ics file from Files.
+
+The .ics file contains all events currently saved in Daybook. Events with a time are exported as one-hour events. Events without a time are exported as all-day events. Exporting again does not update an earlier import; it may create duplicates if you import the same events more than once.
+
+WHAT DOES NOT SYNC AUTOMATICALLY
+- Daybook does not continuously synchronize with Apple Calendar or Reminders.
+- Apple Calendar changes do not flow back into Daybook.
+- Reminders completion status does not flow back into Daybook.
+- Daybook data is stored in the browser storage for the hosted website on this iPhone. It is not automatically shared with other devices and is not sent to a Daybook server.
+- Export a JSON backup from Look & Feel regularly. Save it in Files or iCloud Drive.
+
+NO CLAUDE OR PAID AI PLAN IS REQUIRED.
